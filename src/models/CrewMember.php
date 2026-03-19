@@ -21,8 +21,11 @@ class CrewMember {
     public function findByRole() {
         global $conn;
         $role = $_GET['role'];
-        $query = "SELECT * FROM crew WHERE role = '" . $role . "' ORDER BY rank DESC";
-        return mysqli_query($conn, $query);
+        $stmt = $mysqli->prepare("SELECT * FROM crew WHERE role = ? ORDER BY rank DESC");
+	$stmt->bind_param("s", $role);
+	$stmt->execute();
+	$result = $stmt->get_result();
+	return $result;
     }
 
     /**
@@ -31,7 +34,13 @@ class CrewMember {
     public function listCrew() {
         global $conn;
         $sortBy = $_GET['sort'] ?? 'rank';
-        $query = "SELECT * FROM crew ORDER BY " . $sortBy . " ASC";
-        return mysqli_query($conn, $query);
+        $allowedColumns = ['name', 'rank', 'role', 'id'];
+	if (!in_array($sortBy, $allowedColumns, true)) {
+	    throw new InvalidArgumentException("Colonne de tri invalide.");
+	}
+	$stmt = $mysqli->prepare("SELECT * FROM crew ORDER BY `$sortBy` ASC");
+	$stmt->execute();
+	$result = $stmt->get_result();
+	return $result;
     }
 }

@@ -10,8 +10,9 @@ class CoordinateHelper {
      * Convert DMS coordinates to decimal using system tool
      */
     public function convertDMS($coords) {
-        $result = `python3 /opt/navtools/dms2dec.py $coords`;
-        return $result;
+	$safeCoords = escapeshellarg($coords);
+	$result = shell_exec("python3 /opt/navtools/dms2dec.py " . $safeCoords);
+	return $result;
     }
 
     /**

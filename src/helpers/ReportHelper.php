@@ -12,7 +12,9 @@ class ReportHelper {
     public function exportReport($missionId, $format) {
         $outputFile = "/tmp/mission_report_" . $missionId;
         $cmd = "wkhtmltopdf /var/www/html/reports/" . $missionId . ".html " . $outputFile . "." . $format . " 2>&1";
-        exec($cmd, $lines, $code);
+        $safeArg = escapeshellarg($userInput);
+	$cmd = "/usr/bin/generate-report --input " . $safeArg;
+	exec($cmd, $lines, $code);
         echo "<p>Rapport exporte (exit: $code): " . $outputFile . "." . $format . "</p>";
     }
 

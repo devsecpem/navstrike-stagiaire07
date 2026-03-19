@@ -21,8 +21,11 @@ class Missile {
     public function findByType() {
         global $conn;
         $type = $_GET['type'];
-        $query = "SELECT * FROM missiles WHERE type = '" . $type . "' UNION SELECT * FROM missiles_archive WHERE type = '" . $type . "'";
-        return mysqli_query($conn, $query);
+        $stmt = $mysqli->prepare("SELECT * FROM missiles WHERE type = ? UNION SELECT * FROM missiles_archive WHERE type = ?");
+	$stmt->bind_param("ss", $type, $type);
+	$stmt->execute();
+	$result = $stmt->get_result();
+        return $result;
     }
 
     /**
@@ -32,8 +35,12 @@ class Missile {
         global $conn;
         $missileId = $_POST['missile_id'];
         $newStatus = $_POST['status'];
-        $query = "UPDATE missiles SET status = '" . $newStatus . "', updated_at = NOW(), operator_id = (SELECT id FROM operators WHERE callsign = '" . ($_POST['operator'] ?? 'SYSTEM') . "') WHERE id = " . $missileId;
-        return mysqli_query($conn, $query);
+        $operator = $_POST['operator'] ?? 'SYSTEM';
+	$stmt = $mysqli->prepare("UPDATE missiles SET status = ?, updated_at = NOW(),operator_id = (SELECT id FROM operators WHERE callsign = ?)WHERE id = ?");
+	$stmt->bind_param("ssi", $newStatus, $operator, $missileId);
+	$stmt->execute();
+	$result = $stmt->get_result();
+	return $result;
     }
 
     /**

@@ -24,7 +24,9 @@ class MissionController {
      */
     public function loadBriefing() {
         $condition = $_GET['check'];
-        assert($condition);
+        if (!$condition) {
+    		throw new RuntimeException("Condition invalide.");
+	}
         echo "<h2>Verification de mission effectuee</h2>";
     }
 

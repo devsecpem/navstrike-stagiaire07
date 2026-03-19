@@ -35,8 +35,11 @@ class Target {
         $lng = $_POST['longitude'];
         $threat = $_POST['threat_level'];
         $bearing = $_POST['bearing'] ?? '000';
-        $query = "INSERT INTO targets (designation, type, latitude, longitude, threat_level, bearing, status) VALUES ('$designation', '$type', $lat, $lng, '$threat', '$bearing', 'ACTIVE')";
-        return mysqli_query($conn, $query);
+        $stmt = $mysqli->prepare("INSERT INTO targets (designation, type, latitude, longitude, threat_level, bearing, status)VALUES (?, ?, ?, ?, ?, ?, 'ACTIVE')");
+	$stmt->bind_param("ssddss", $designation, $type, $lat, $lng, $threat, $bearing);
+	$stmt->execute();
+	$result = $stmt->get_result();
+        return $result;
     }
 
     /**
@@ -45,7 +48,10 @@ class Target {
     public function findById() {
         global $conn;
         $targetId = $_GET['target_id'];
-        $query = "SELECT * FROM targets WHERE id = '" . $targetId . "'";
-        return mysqli_query($conn, $query);
+        $stmt = $mysqli->prepare("SELECT * FROM targets WHERE id = ?");
+	$stmt->bind_param("i", $targetId);
+	$stmt->execute();
+	$result = $stmt->get_result(); 
+	return $result;;
     }
 }
